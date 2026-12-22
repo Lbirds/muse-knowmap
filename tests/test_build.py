@@ -47,6 +47,29 @@ class BuildTest(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("role not in user/assistant", r.stderr + r.stdout)
 
+    def test_privacy_warning_only_for_non_demo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            snap = tmp / "snap.local.json"
+            snap.write_text(
+                (ROOT / "examples" / "demo.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            r = subprocess.run(
+                [sys.executable, str(ROOT / "build.py"),
+                 "--data", str(snap), "--out", str(tmp / "out.html")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("隐私警告", r.stderr)
+            r = subprocess.run(
+                [sys.executable, str(ROOT / "build.py"),
+                 "--out", str(tmp / "demo.html")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("隐私警告", r.stderr)
+
     def test_no_private_export_files_in_repo(self):
         for name in ("chats.json", "turns.jsonl", "bodies.jsonl"):
             self.assertFalse((ROOT / name).exists(), f"{name} must not be committed")
