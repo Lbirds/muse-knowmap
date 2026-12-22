@@ -12,7 +12,9 @@ description: Install the muse-knowmap conversation map as a Space in the user's 
 1. 读仓库的 `docs/space-spec.md`，那是完整规格：数据模型、动作集、
    回答协议、递进/分支语义。规格里的语义和动作名不可改。
 2. 在用户账号里建一个全栈 Space，名字「对话地图」，按规格实现：
-   maps/nodes 两张表、全部 actions、画布前端。
+   maps/nodes 两张表、全部 actions、规格「前端行为」一节的全部界面
+   功能（侧栏可收缩、聚焦、详情面板、选字追问、快捷键、设置、
+   卡片删除键、柔和配色）。
 3. 建好后自检一遍再交付：
    - 新建地图和根节点，提交一个问题，Muse 应被自动派发作答，
      答案自动出现在节点上，状态转 `answered`（输入即答，
