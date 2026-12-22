@@ -1,4 +1,4 @@
-# muse-knowmap English Guide (v0.4)
+# muse-knowmap English Guide (v0.5)
 
 ## 🗺️ Workspace (default view)
 
@@ -22,6 +22,17 @@ repo README for using your own data).
 
 Open the built `dist/index.html` in a browser. The bottom-left status line should read
 "已加载 N 个窗口 · M 条消息…". If it shows "加载出错：…", check your snapshot JSON format (see ../api.md).
+
+## Privacy
+
+An HTML file built from private data embeds the full text of every
+conversation in the snapshot. Never commit or publicly share it, or the
+private export it came from. `.gitignore` only covers `dist/`, the named
+export files (`chats.json`, `turns.jsonl`, `bodies.jsonl`), `private/`,
+`export/`, and `*.local.json` — an arbitrarily named snapshot or a custom
+`--out` path is **not** ignored. Name snapshots `*.local.json` or keep
+them in `private/`, keep output in `dist/`, and check `git status`
+before pushing.
 
 ## Configuration
 
