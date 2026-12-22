@@ -94,13 +94,14 @@ muse-knowmap 复刻 dsh-synapse 的"投影内核与画布解耦"设计，
 - 健壮性：连线绘制拆分为 `drawConnectors`（只画）/ `renderConnectors`
   （清空+画）；清空统一用 `innerHTML=''`，避开 `firstChild` 循环的坑。
 
-## v0.4 新增：地图内回答（LLM Provider）
+## v0.5：回答由用户自己的 Muse 给出（删除 API 回答）
 
-- `canvas/llm.js`：`Synapse.LLM.registerProvider / setProvider`，与
-  DataProvider 同构，兑现"API 单独可设置"。默认 `openai-compatible`：
-  POST `{baseUrl}/v1/chat/completions`（DeepSeek / OpenAI / Moonshot /
-  本地 Ollama 等），Key 存在 `muse-synapse.llm.v1`（浏览器本地）。
-- DeepSeek API 支持 CORS（回显 Origin），静态页面可直接 fetch，无需代理。
-- 节点"🤖 回答"：system 指令 + 祖先链（≤2 层）问答 + 本节点提问；
-  成功回填回答框并持久化，失败 toast 报 HTTP 状态（401/429 有中文 hint）。
-- 诚实边界：面板内明确"回答来自配置的模型，不是 Muse 本人"。
+- v0.4 的地图内 LLM API 回答已删除：本项目不需要任何 API Key。
+- 完整形态是装进用户自己 Muse 账号的 Space，规格见
+  [space-spec.md](space-spec.md)：问题提交进 Space 数据库，
+  用户的 Muse 用 `list_unanswered` 捞取、`mark_answering` 标记、
+  `save_answer` 写回。谁安装，谁的 Muse 回答。
+- 安装入口是 skill：[skill/muse-knowmap/SKILL.md](../skill/muse-knowmap/SKILL.md)，
+  用户把仓库链接发给自己的 Muse 说「安装 muse-knowmap」即可。
+- 静态单文件版保留为演示/只读形态：复制提问（带祖先链上下文）去对话里
+  问自己的 Muse，答案粘贴回节点。
