@@ -21,9 +21,6 @@ description: Install the muse-knowmap conversation map as a Space in the user's 
 4. 告诉用户：以后在地图里提问，回来对你说「回答地图里的问题」，
    你就会捞取未回答节点并写回。不需要配置任何 API Key。
 
-不要把静态单文件版当成交付物——它只是演示/只读形态，没有后端，
-Muse 无法往里写答案。用户只要静态版时才用 `build.py` 构建。
-
 ## 回答地图里的问题
 
 用户说「回答地图里的问题」（或 Space 通知有新问题）时，按
@@ -38,4 +35,4 @@ branch 只讲被拉出来的细节、root 直接答）→ `save_answer` 写回 �
   问完折叠回到主线。分支不是替代思路。
 - 回答只来自用户自己的 Muse。不要加 API Key、外部模型、
   OpenAI-compatible 之类的配置入口。
-- 地图数据不出用户自己的 Space；私有对话构建的静态 HTML 不公开分享。
+- 地图数据不出用户自己的 Space。
