@@ -326,22 +326,18 @@ var copyB = Synapse.cards.el('button', 'mini-btn', '📋 复制提问');
 copyB.title = '复制后去对话里问 Muse';
 copyB.addEventListener('click', function (e) {
 e.stopPropagation();
-var text = '（从对话地图·工作区发起）\n\n' +
-(n.title? '\n': '') + (qta.value || '(空提问)');
+var text = self.buildPromptText(n, qta.value);
 Synapse.copyText(text,
 function () { deps.toast('已复制，去对话里粘贴提问即可');},
 function () { deps.toast('复制失败：请手动复制');});
 });
-var askB = Synapse.cards.el('button', 'mini-btn', '🤖 回答');
-askB.title = '用配置的 LLM API 在地图内直接回答（不是 Muse 本人）';
-askB.addEventListener('click', function (e) { e.stopPropagation(); self.askNode(n, qta, ata, askB);});
 var brB = Synapse.cards.el('button', 'mini-btn', '⑂ 分支');
 brB.title = '把没看懂的细节拉出来单独问（地图内完成）';
 brB.addEventListener('click', function (e) { e.stopPropagation(); self.createChild(n, 'branch');});
 var foB = Synapse.cards.el('button', 'mini-btn', '⬇ 递进');
 foB.title = '主线往前走一步（地图内完成）';
 foB.addEventListener('click', function (e) { e.stopPropagation(); self.createChild(n, 'followup');});
-foot.appendChild(copyB); foot.appendChild(askB); foot.appendChild(brB); foot.appendChild(foB);
+foot.appendChild(copyB); foot.appendChild(brB); foot.appendChild(foB);
 card.appendChild(foot);
 
 Synapse.cards.makeDraggable(card, 'ws:' + n.id, {
@@ -396,47 +392,20 @@ var nodes = WS.all();
 if (nodes.length) this.focusNode(nodes[nodes.length - 1].id);
 },
 
-/* 组装发给 LLM 的消息：系统指令 + 祖先链上下文 + 本节点提问 */
-buildMessages: function (n) {
-var msgs = [{ role: 'system',
-content: '你是对话地图里的学习助手。用中文回答，简洁、结构化，只讲概念本身，不要寒暄。' }];
+/* 组装给 Muse 的提问文本：祖先链上下文 + 本节点提问。
+   静态版没有后端，回答由用户自己的 Muse 给出：复制提问去对话里问，
+   再把回答粘贴回节点。Space 版（见 docs/space-spec.md）则由 Muse
+   直接捞取未回答节点并写回，全程不需要任何 API Key。 */
+buildPromptText: function (n, question) {
+var lines = ['（从对话地图·工作区发起）', ''];
 var chain = [], p = n.parentId? WS.get(n.parentId): null, guard = 0;
 while (p && guard++ < 2) { chain.unshift(p); p = p.parentId? WS.get(p.parentId): null; }
 chain.forEach(function (a) {
-if (a.question) msgs.push({ role: 'user',
-content: '【前序：' + (a.title || '') + '】\n' + String(a.question).slice(0, 500) });
-if (a.answer) msgs.push({ role: 'assistant', content: String(a.answer).slice(0, 800) });
+if (a.question) lines.push('【前序：' + (a.title || '') + '】', String(a.question).slice(0, 500), '');
+if (a.answer) lines.push('【前序回答】', String(a.answer).slice(0, 800), '');
 });
-msgs.push({ role: 'user', content: '【' + (n.title || '对话') + '】\n' + (n.question || '') });
-return msgs;
-},
-
-/* 🤖 回答：地图内直接调配置的 LLM API */
-askNode: function (n, qta, ata, btn) {
-var deps = this.deps, self = this;
-var question = (qta.value || '').trim();
-if (!question) { deps.toast('先在提问框里写下问题'); return; }
-var llm = Synapse.LLM.getProvider() || Synapse.LLM.initFromSaved();
-if (!llm) {
-deps.toast('先点顶栏 ⚙️ 配置 API Key');
-if (deps.openSettings) deps.openSettings();
-return;
-}
-btn.disabled = true;
-var orig = btn.textContent;
-btn.textContent = '思考中…';
-ata.placeholder = '正在请求模型…';
-llm.chat(this.buildMessages(n)).then(function (text) {
-ata.value = text;
-WS.update(n.id, { answer: text });
-deps.toast('已获得回答（来自你配置的模型）');
-}).catch(function (err) {
-deps.toast('回答失败：' + (err && err.message || err));
-}).then(function () {
-btn.disabled = false;
-btn.textContent = orig;
-ata.placeholder = '粘贴 Muse 的回答…（可选）';
-});
+lines.push('【' + (n.title || '对话') + '】', (question || '').trim() || '(空提问)');
+return lines.join('\n');
 }
 };
 
