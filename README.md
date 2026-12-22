@@ -60,9 +60,13 @@ python3 build.py --data path/to/snapshot.json --out dist/index.html
 python3 build.py --from-export path/to/export --out dist/index.html
 ```
 
-⚠️ **隐私红线**：构建产物 `dist/index.html` 内嵌了你嵌入的全部对话全文。
-私有导出目录和带真实数据的构建产物**不要提交、不要公开分享**；
-`.gitignore` 已默认排除它们，但推送前请再检查一遍 `git status`。
+⚠️ **隐私红线**：用 `--data` / `--from-export` 喂私有数据构建时，
+产物 HTML 内嵌了快照里的全部对话全文（demo 构建内嵌的只是虚构数据）。
+私有导出和带真实数据的构建产物**不要提交、不要公开分享**。
+`.gitignore` 只排除 `dist/`、`chats.json`、`turns.jsonl`、`bodies.jsonl`、
+`private/`、`export/` 和 `*.local.json`；任意命名的快照文件、自定义
+`--out` 路径不在排除范围内——快照请命名为 `*.local.json` 或放进
+`private/`，产物保持默认 `dist/`，推送前再检查一遍 `git status`。
 
 ## 它解决什么问题
 
