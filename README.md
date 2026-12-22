@@ -5,7 +5,7 @@
 把对话窗口、连续追问和分支组织成一张可浏览、可拖拽、可缩放的对话地图。
 地图是只读投影：原始对话仍是唯一事实来源，画布布局只存在浏览器本地。
 
-![version](https://img.shields.io/badge/version-0.4.0-3478f6?style=flat-square)
+![version](https://img.shields.io/badge/version-0.5.0-3478f6?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-web-7c3aed?style=flat-square)
 
@@ -15,11 +15,23 @@
 > 数据源做成可插拔的 `DataProvider` 接口。替换对照见 [架构与边界](docs/architecture.md)。
 
 [中文指南](docs/zh-CN/README.md) · [English guide](docs/en/README.md) ·
-[Architecture](docs/architecture.md) · [数据接口 API](docs/api.md)
+[Architecture](docs/architecture.md) · [数据接口 API](docs/api.md) ·
+[Space 规格](docs/space-spec.md)
 
 ![muse-knowmap demo（虚构数据）](docs/assets/demo.svg)
 
-## 快速上手
+## 安装（推荐）：装进你自己的 Muse，回答由你的 Muse 给出
+
+**不需要任何 API Key。** 把本仓库链接发给你的 Muse，说一句
+「安装 muse-knowmap」，它会按 [skill/muse-knowmap/SKILL.md](skill/muse-knowmap/SKILL.md)
+和 [docs/space-spec.md](docs/space-spec.md) 在你的账号里建一个「对话地图」
+Space。之后你在地图里提问，回来对你的 Muse 说「回答地图里的问题」，
+它就捞取未回答节点、作答并把答案写回地图。谁安装，谁的 Muse 回答。
+
+下面的静态单文件版是同一画布的演示/只读形态：没有后端，回答靠
+「复制提问 → 去对话里问自己的 Muse → 粘贴回节点」。
+
+## 快速上手（静态版）
 
 需要 Python 3 和 Node.js（仅构建时做 JS 语法检查，运行时零依赖）。
 
@@ -48,6 +60,9 @@ python3 build.py --data path/to/snapshot.json --out dist/index.html
 python3 build.py --from-export path/to/export --out dist/index.html
 ```
 
+⚠️ **隐私红线**：构建产物 `dist/index.html` 内嵌了你嵌入的全部对话全文。
+私有导出目录和带真实数据的构建产物**不要提交、不要公开分享**；
+`.gitignore` 已默认排除它们，但推送前请再检查一遍 `git status`。
 
 ## 它解决什么问题
 
@@ -57,7 +72,7 @@ python3 build.py --from-export path/to/export --out dist/index.html
 | turn 投影 | 每个 user 提问成一张卡，后续 assistant 回复折叠进该 turn |
 | 保留真实关系 | 按消息的 `parent` / `reply_to` 还原分支，紫色虚线连接 |
 | 带上下文提问 | 卡片「追问」/「分支」、选中文字、快捷短语，生成带上下文的提问草稿，复制回对话继续 |
-| 地图内回答 | 可选配置任意 OpenAI-compatible LLM API（Key 只存浏览器 localStorage） |
+| 自己的 Muse 回答 | 装成 Space 后由你自己的 Muse 捞取问题并写回答案，无需任何 API Key |
 | 可插拔数据源 | `DataProvider` 接口，换数据源不改画布代码，见 [docs/api.md](docs/api.md) |
 | 只读投影 | 地图不修改任何对话；布局、折叠、短语只存在浏览器本地 |
 
@@ -65,11 +80,9 @@ python3 build.py --from-export path/to/export --out dist/index.html
 
 - 快照是构建时刻的导出，新消息需要重新构建；无实时流
   （`subscribe()` 接口已预留，快照版为 no-op）。
-- 地图内不能直接向 Muse 发送消息：写回操作降级为「生成带上下文的
-  prompt 文本，由用户复制」。可选的地图内回答来自你自己配置的 LLM API，
-  不是 Muse 本人。
-- API Key 只存在浏览器 `localStorage`，页面会直接向你配置的 API 地址发请求；
-  只在你信任的设备和浏览器里填写。
+- 静态版地图内不能直接向 Muse 发送消息：写回操作降级为「生成带上下文的
+  prompt 文本，由用户复制」。要 Muse 直接在地图里回答，装 Space 版
+  （见上「安装」），回答走你自己的 Muse，不经过任何第三方 API。
 
 ## 开发
 
@@ -88,7 +101,7 @@ src/
 ├── prompt.js               # 提问 prompt 构造器
 ├── projection/project.js   # 投影引擎：messages -> turns
 ├── providers/snapshot.js   # SnapshotProvider（默认数据源）
-├── canvas/                 # 画布：markdown/viewport/layout/cards/branches/workspace/llm/app
+├── canvas/                 # 画布：markdown/viewport/layout/cards/branches/workspace/app
 ├── styles.css
 └── template.html
 ```
