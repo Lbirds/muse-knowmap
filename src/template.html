@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对话地图 · Muse</title>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="toolbar">
+    <span id="crumb">🗺️ 对话地图</span>
+    <span class="toolbar-spacer"></span>
+    <input id="search" type="text" placeholder="搜索…" aria-label="搜索" autocomplete="off">
+    <button id="btnWs" title="工作区（独立画布）" aria-label="工作区（独立画布）">🗺️</button>
+    <button id="btnArchive" title="历史归档（会话快照）" aria-label="历史归档（会话快照）">📚</button>
+    <button id="btnFocus" title="定位到最近活跃" aria-label="定位到最近活跃">📍</button>
+    <button id="btnArchiveView" title="显示/隐藏已归档" aria-label="显示/隐藏已归档">📦</button>
+    <button id="btnDraft" title="新建" aria-label="新建">✏️</button>
+    <button id="btnLlm" title="地图内回答设置（LLM API）" aria-label="地图内回答设置（LLM API）">⚙️</button>
+    <button id="btnHelp" title="使用说明" aria-label="使用说明">❓</button>
+  </header>
+  <div id="threadbar" style="display:none"></div>
+  <div id="workspacebar" style="display:none"></div>
+  <div id="viewport">
+    <div id="world">
+      <svg id="wires"></svg>
+      <div id="cards"></div>
+    </div>
+  </div>
+  <aside id="inspector" hidden></aside>
+  <button id="askFab" title="就此提问" aria-label="就此提问">✏️ 就此提问</button>
+  <div id="statusbar"></div>
+  <div id="toast"></div>
+</div>
+<script>
+window.__SYNAPSE_DATA__ = /*__DATA__*/;
+</script>
+<script>
+/*__SCRIPTS__*/
+</script>
+</body>
+</html>
