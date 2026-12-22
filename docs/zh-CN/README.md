@@ -1,4 +1,4 @@
-# muse-knowmap 中文指南（v0.4）
+# muse-knowmap 中文指南（v0.5）
 
 ## 🗺️ 工作区（默认视图）
 
@@ -64,6 +64,13 @@
 删除构建出的 `dist/index.html` 即完成。
 浏览器 `localStorage` 中以 `muse-synapse.` 开头的键是画布布局等偏好，
 清除不影响任何对话数据。
+
+## 隐私
+
+用私有数据构建的 HTML 内嵌全部对话全文，不要提交、不要公开分享。
+`.gitignore` 只排除 `dist/`、命名的导出文件（`chats.json` 等）、
+`private/`、`export/`、`*.local.json`；任意命名的快照和自定义
+`--out` 路径不被排除，推送前检查 `git status`。详见仓库 README。
 
 ## 限制
 
