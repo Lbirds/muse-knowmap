@@ -14,16 +14,16 @@ description: Install the muse-knowmap conversation map as a Space in the user's 
 2. 在用户账号里建一个全栈 Space，名字「对话地图」，按规格实现：
    maps/nodes 两张表、全部 actions、画布前端。
 3. 建好后自检一遍再交付：
-   - 新建地图和根节点，提交一个问题，节点应进入 `pending`；
-   - 你自己走一遍回答协议（`list_unanswered` → `mark_answering` →
-     `save_answer`），答案应出现在节点上，状态转 `answered`；
+   - 新建地图和根节点，提交一个问题，Muse 应被自动派发作答，
+     答案自动出现在节点上，状态转 `answered`（输入即答，
+     不靠用户回对话喊话）；
    - 递进和分支各建一个子节点，连线与折叠正常。
-4. 告诉用户：以后在地图里提问，回来对你说「回答地图里的问题」，
-   你就会捞取未回答节点并写回。不需要配置任何 API Key。
+4. 告诉用户：以后在地图里提问即答，答案自动写回。
+   不需要配置任何 API Key。
 
-## 回答地图里的问题
+## 回答地图里的问题（兜底）
 
-用户说「回答地图里的问题」时，按
+正常情况下提交即答。派发失败或用户说「回答地图里的问题」时，按
 `docs/space-spec.md` 的回答协议执行：`list_unanswered` →
 逐个 `mark_answering` → 按 relationType 作答（progress 沿主线推进、
 branch 只讲被拉出来的细节、root 直接答）→ `save_answer` 写回 →
