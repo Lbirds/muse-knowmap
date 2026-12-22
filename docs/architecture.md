@@ -41,7 +41,10 @@ muse-knowmap 复刻 dsh-synapse 的"投影内核与画布解耦"设计，
 构建时嵌入一份快照 JSON（格式见 [docs/api.md](api.md)，
 示例见 `examples/demo.json`）。快照只包含公开的 user / assistant 消息；
 后台报告、内部状态类消息不进入地图。私有导出目录可用
-`build.py --from-export` 在本地构建，但不要提交到仓库。
+`build.py --from-export` 在本地构建，但不要提交到仓库：产物内嵌
+快照里的全部对话全文。`.gitignore` 的排除范围有限（`dist/`、命名的
+导出文件、`private/`、`export/`、`*.local.json`），任意命名的快照与
+自定义 `--out` 路径不被排除，推送前必须检查 `git status`。
 
 `build.py` 生成快照 JSON（`version: 4`），内嵌进单文件 HTML；
 也可经 `config.dataSourceOptions.dataUrl` 指向外部快照文件。
