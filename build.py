@@ -253,6 +253,27 @@ def main():
     args.out.write_text(html, encoding="utf-8")
     print(f"[muse-knowmap v{VERSION}] {source}: {n_threads} threads, {n_msgs} messages")
     print(f"  -> {args.out} ({len(html.encode('utf-8')) // 1024} KB)")
+    is_demo = not args.from_export and args.data.resolve() == (
+        BASE / "examples" / "demo.json"
+    ).resolve()
+    if not is_demo:
+        print(
+            "⚠️ 隐私警告：产物 HTML 内嵌了快照里的全部对话全文，"
+            "不要提交、不要公开分享；推送前检查 git status。",
+            file=sys.stderr,
+        )
+        out = args.out.resolve()
+        try:
+            rel = out.relative_to(BASE.resolve())
+        except ValueError:
+            rel = None
+        if rel is not None and "dist" not in rel.parts \
+                and not out.name.endswith(".local.html"):
+            print(
+                "⚠️ 输出路径不在 .gitignore 排除范围内（dist/ 或 *.local.html），"
+                "误提交风险高。",
+                file=sys.stderr,
+            )
 
 
 if __name__ == "__main__":
