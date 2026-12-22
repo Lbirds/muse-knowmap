@@ -20,53 +20,18 @@
 
 ![muse-knowmap demo（虚构数据）](docs/assets/demo.svg)
 
-## 安装（推荐）：装进你自己的 Muse，回答由你的 Muse 给出
+## 安装：装进你自己的 Muse，回答由你的 Muse 给出
 
-**不需要任何 API Key。** 把本仓库链接发给你的 Muse，说一句
-「安装 muse-knowmap」，它会按 [skill/muse-knowmap/SKILL.md](skill/muse-knowmap/SKILL.md)
-和 [docs/space-spec.md](docs/space-spec.md) 在你的账号里建一个「对话地图」
-Space。之后你在地图里提问，回来对你的 Muse 说「回答地图里的问题」，
-它就捞取未回答节点、作答并把答案写回地图。谁安装，谁的 Muse 回答。
+**不需要任何 API Key，不需要准备任何数据。** 把本仓库链接发给你的
+Muse，说一句「安装 muse-knowmap」，它会按
+[skill/muse-knowmap/SKILL.md](skill/muse-knowmap/SKILL.md) 和
+[docs/space-spec.md](docs/space-spec.md) 在你的账号里建一个「对话地图」
+Space。
 
-下面的静态单文件版是同一画布的演示/只读形态：没有后端，回答靠
-「复制提问 → 去对话里问自己的 Muse → 粘贴回节点」。
-
-## 快速上手（静态版）
-
-需要 Python 3 和 Node.js（仅构建时做 JS 语法检查，运行时零依赖）。
-
-```bash
-git clone https://github.com/higbird/muse-knowmap.git
-cd muse-knowmap
-python3 build.py            # 用虚构 demo 数据构建
-open dist/index.html        # 或直接用浏览器打开这个文件
-```
-
-打开后默认进入 🗺️ **工作区**：点「＋ 新建对话」创建节点，每个节点可
-**⬇递进**（主线往前走一步）/ **⑂分支**（把没看懂的细节拉出来单独问，问完折叠收起），编辑、拖拽、折叠、删除、
-JSON 导入导出都在地图内完成，自动保存到浏览器 `localStorage`。
-点顶栏 📚 切换到**历史归档**，浏览快照里的会话（demo 数据为虚构示例）。
-
-## 用自己的数据
-
-快照格式见 [docs/api.md](docs/api.md)，示例见
-[examples/demo.json](examples/demo.json)。
-
-```bash
-# 自己的快照 JSON
-python3 build.py --data path/to/snapshot.json --out dist/index.html
-
-# 或从私有导出目录构建（chats.json + turns.jsonl + bodies.jsonl）
-python3 build.py --from-export path/to/export --out dist/index.html
-```
-
-⚠️ **隐私红线**：用 `--data` / `--from-export` 喂私有数据构建时，
-产物 HTML 内嵌了快照里的全部对话全文（demo 构建内嵌的只是虚构数据）。
-私有导出和带真实数据的构建产物**不要提交、不要公开分享**。
-`.gitignore` 只排除 `dist/`、`chats.json`、`turns.jsonl`、`bodies.jsonl`、
-`private/`、`export/` 和 `*.local.json`；任意命名的快照文件、自定义
-`--out` 路径不在排除范围内——快照请命名为 `*.local.json` 或放进
-`private/`，产物保持默认 `dist/`，推送前再检查一遍 `git status`。
+之后直接在空间里用：在地图上新建窗口打字提问，**⬇递进**让主线往前
+走一步，**⑂分支**把没看懂的细节拉出来单独问、问完折叠收起。回来对
+你的 Muse 说「回答地图里的问题」，它就捞取未回答节点、作答并把答案
+写回地图。谁安装，谁的 Muse 回答。
 
 ## 它解决什么问题
 
@@ -90,10 +55,17 @@ python3 build.py --from-export path/to/export --out dist/index.html
 
 ## 开发
 
+仓库里的静态单文件版只是同一画布的演示/只读形态（虚构 demo 数据），
+正常使用不需要它，更不需要准备快照数据。
+
 ```bash
 python3 build.py                 # 构建 demo -> dist/index.html
 python3 -m unittest discover -s tests
 ```
+
+⚠️ 若用 `--data` / `--from-export` 喂私有数据构建，产物 HTML 内嵌全部
+对话全文，不要提交、不要公开分享；`.gitignore` 排除范围有限，任意命名
+的快照与自定义 `--out` 路径不被排除，推送前检查 `git status`。
 
 源码结构（`src/`）：
 
