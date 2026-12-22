@@ -156,13 +156,11 @@
       viewport: viewport,
       getZoom: getZoom,
       toast: toast,
-      search: state.search,
-      openSettings: openLlmSettings
+      search: state.search
     });
     var n = Synapse.WS.all().length;
-    var llmOn = !!(Synapse.LLM.getProvider() || Synapse.LLM.initFromSaved());
     setStatus('🗺️ 工作区 · ' + n + ' 个对话 · 创建/分支/递进/编辑/整理全部在地图内完成' +
-      ' · 🤖 回答' + (llmOn ? '可用' : '（先点 ⚙️ 配 API Key）') +
+      ' · 回答由你自己的 Muse 给出（复制提问去对话里问）' +
       ' · 滚轮缩放 · 拖空白平移 · 拖卡片头部调位置');
   }
 
@@ -614,7 +612,6 @@
       if (state.view === 'workspace') Synapse.workspaceView.createRoot();
       else draftNew();
     });
-    $('btnLlm').addEventListener('click', openLlmSettings);
     $('btnHelp').addEventListener('click', showHelp);
     els.fab.addEventListener('click', fabAction);
     els.search.addEventListener('input', function () {
@@ -670,8 +667,9 @@
       '<p><b>🗺️ 工作区</b>（默认）：独立画布，与历史归档拆分。在地图内<b>新建对话</b>；' +
       '<b>⬇递进</b>是主线往前走一步；<b>⑂分支</b>是把没看懂的细节拉出来单独问（紫色虚线连回父节点），问完折叠收起、回到主线。' +
       '创建、分支、递进、编辑、整理、折叠、删除、导入导出——全部在地图内完成，不用回去。</p>' +
-      '<p><b>拿回答</b>（两条路）：① 节点内点"🤖 回答"，用顶栏 ⚙️ 配置的 LLM API 在地图内直接回答' +
-      '（回答来自配置的模型，不是 Muse 本人）；② 点"📋 复制提问"，粘贴到对话里问 Muse，再把答案粘贴回节点的回答框。</p>' +
+      '<p><b>拿回答</b>：不需要任何 API。点"📋 复制提问"（自动带上祖先链上下文），' +
+      '粘贴到对话里问你自己的 Muse，再把答案粘贴回节点的回答框。' +
+      '装成 Space 版后，Muse 会直接捞取未回答节点并把答案写回地图。</p>' +
       '<p><b>📚 历史归档</b>：会话的只读快照。一个 turn（一问+折叠的回复）一张卡；' +
       '卡片「追问」/「分支」、选中文字 💬、快捷短语、右下角 ✏️ 生成带上下文的提问草稿，复制后发送。</p>' +
       '<p><b>画布</b>：滚轮缩放（0.6–4×），拖空白平移，拖卡片头部调整位置（自动保存）。</p>' +
@@ -688,92 +686,6 @@
   }
   function hideHelp() {
     var old = $('helpOverlay');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-  }
-
-  /* ================= LLM 设置（地图内回答） ================= */
-  function openLlmSettings() {
-    hideLlmSettings();
-    var cfg = Synapse.LLM.getConfig() || {};
-    var ov = div('draft-overlay no-pan');
-    ov.id = 'llmSettings';
-    var card = div('draft-card');
-    card.innerHTML =
-      '<div class="draft-ctx">⚙️ 地图内回答设置</div>' +
-      '<div class="help-body">' +
-      '<p style="color:#8b949e;font-size:12px;line-height:1.7">' +
-      '工作区节点的"🤖 回答"走这里配置的 LLM API（OpenAI 兼容接口，默认 DeepSeek，支持浏览器直接调用）。<br>' +
-      'API Key 只存在你的浏览器本地，不会上传。<br>' +
-      '<b>注意：回答来自你配置的模型，不是 Muse 本人。</b>要 Muse 的回答，用"📋 复制提问"粘贴到对话里问。' +
-      '</p></div>';
-    function field(label, id, val, type, ph) {
-      var wrap = div('');
-      wrap.style.margin = '8px 0';
-      var lb = document.createElement('label');
-      lb.style.cssText = 'display:block;font-size:12px;color:#8b949e;margin-bottom:4px';
-      lb.textContent = label;
-      var inp = document.createElement('input');
-      inp.id = id;
-      inp.type = type || 'text';
-      inp.value = val || '';
-      inp.placeholder = ph || '';
-      inp.style.cssText = 'width:100%;box-sizing:border-box;background:#0d1117;color:#c9d1d9;' +
-        'border:1px solid #30363d;border-radius:6px;padding:8px;font-size:13px';
-      wrap.appendChild(lb);
-      wrap.appendChild(inp);
-      card.appendChild(wrap);
-      return inp;
-    }
-    var baseInp = field('API 地址', 'llmBase', cfg.baseUrl || 'https://api.deepseek.com',
-      'text', 'https://api.deepseek.com');
-    var keyInp = field('API Key', 'llmKey', cfg.apiKey || '', 'password', 'sk-…');
-    var modelInp = field('模型', 'llmModel', cfg.model || 'deepseek-chat',
-      'text', 'deepseek-chat');
-    var row = div('draft-row');
-    var testB = btn('', '测试连接');
-    var saveB = btn('primary-btn', '保存');
-    var closeB = btn('', '关闭');
-    var msg = div('');
-    msg.style.cssText = 'font-size:12px;color:#8b949e;min-height:18px;margin-top:6px';
-    testB.addEventListener('click', function () {
-      msg.textContent = '正在测试…';
-      msg.style.color = '#8b949e';
-      var tmp = Synapse.LLM.setProvider('openai-compatible', {
-        baseUrl: baseInp.value.trim(),
-        apiKey: keyInp.value.trim(),
-        model: modelInp.value.trim()
-      });
-      tmp.ping().then(function () {
-        msg.style.color = '#3fb950';
-        msg.textContent = '连接成功 ✓';
-      }).catch(function (e) {
-        msg.style.color = '#f85149';
-        msg.textContent = '失败：' + (e.message || e);
-      });
-    });
-    saveB.addEventListener('click', function () {
-      Synapse.LLM.saveConfig({
-        provider: 'openai-compatible',
-        baseUrl: baseInp.value.trim() || 'https://api.deepseek.com',
-        apiKey: keyInp.value.trim(),
-        model: modelInp.value.trim() || 'deepseek-chat'
-      });
-      Synapse.LLM.initFromSaved();
-      toast(keyInp.value.trim() ? '已保存，节点可点 🤖 回答' : '已保存（未填 Key，🤖 回答不可用）');
-      hideLlmSettings();
-    });
-    closeB.addEventListener('click', hideLlmSettings);
-    row.appendChild(testB);
-    row.appendChild(saveB);
-    row.appendChild(closeB);
-    card.appendChild(row);
-    card.appendChild(msg);
-    ov.appendChild(card);
-    ov.addEventListener('pointerdown', function (e) { if (e.target === ov) hideLlmSettings(); });
-    document.body.appendChild(ov);
-  }
-  function hideLlmSettings() {
-    var old = $('llmSettings');
     if (old && old.parentNode) old.parentNode.removeChild(old);
   }
 
