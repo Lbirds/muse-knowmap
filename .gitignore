@@ -1,0 +1,19 @@
+# Build output (contains whatever snapshot was embedded — never commit it)
+dist/
+
+# Private conversation exports and snapshots
+chats.json
+turns.jsonl
+bodies.jsonl
+*.local.json
+private/
+export/
+
+# Secrets / local config
+.env
+.env.*
+
+# Tooling noise
+__pycache__/
+*.pyc
+.DS_Store
