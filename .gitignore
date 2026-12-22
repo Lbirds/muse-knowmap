@@ -6,6 +6,7 @@ chats.json
 turns.jsonl
 bodies.jsonl
 *.local.json
+*.local.html
 private/
 export/
 
