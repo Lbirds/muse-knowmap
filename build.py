@@ -20,7 +20,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 SRC = BASE / "src"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 SHA = timezone(timedelta(hours=8))
 
 JS_ORDER = [
@@ -36,7 +36,6 @@ JS_ORDER = [
     "canvas/cards.js",
     "canvas/branches.js",
     "canvas/workspace.js",
-    "canvas/llm.js",
     "canvas/app.js",
 ]
 
