@@ -23,7 +23,7 @@ description: Install the muse-knowmap conversation map as a Space in the user's 
 
 ## 回答地图里的问题
 
-用户说「回答地图里的问题」（或 Space 通知有新问题）时，按
+用户说「回答地图里的问题」时，按
 `docs/space-spec.md` 的回答协议执行：`list_unanswered` →
 逐个 `mark_answering` → 按 relationType 作答（progress 沿主线推进、
 branch 只讲被拉出来的细节、root 直接答）→ `save_answer` 写回 →
